@@ -57,11 +57,11 @@ test('guitar cards carry sounding-pitch transposition while general theory stays
 });
 
 test('notation clicks transpose audio only, leaving the written score intact', () => {
-  let params;
+  let params, note;
   const frequencies = [];
   const param = () => ({setValueAtTime(){}, linearRampToValueAtTime(){}});
   globalThis.window = {
-    ABCJS: { renderAbc(el, abc, options) { params=options; assert.equal(abc,'written score'); return [{}]; } },
+    ABCJS: { renderAbc(el, abc, options) { params=options; assert.equal(abc,'written score'); return [{ setUpAudio() { note.midiPitches = [{pitch:52}]; } }]; } },
     AudioContext: class {
       currentTime = 0;
       createOscillator() { return {frequency: {set value(v){frequencies.push(v);}}, connect(){}, start(){}, stop(){}}; }
@@ -70,8 +70,9 @@ test('notation clicks transpose audio only, leaving the written score intact', (
   };
   const click = transpose => {
     frequencies.length=0;
+    note = {};
     renderNotation({}, 'written score', {playbackTranspose:transpose});
-    params.clickListener({midiPitches:[{pitch:52}]});
+    params.clickListener(note);
     return frequencies[0];
   };
   assert.equal(click(-12), freqOf('E2'));

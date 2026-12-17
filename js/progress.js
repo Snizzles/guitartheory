@@ -7,7 +7,13 @@ const KEY = 'mtc_progress_v1';
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    const saved = raw && JSON.parse(raw);
+    const completed = saved?.completed;
+    return {
+      completed: completed && typeof completed === 'object' && !Array.isArray(completed)
+        ? completed : {},
+      lastLesson: typeof saved?.lastLesson === 'string' ? saved.lastLesson : null
+    };
   } catch {}
   return { completed: {}, lastLesson: null };
 }
