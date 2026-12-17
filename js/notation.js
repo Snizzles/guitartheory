@@ -49,7 +49,10 @@ function renderNotation(el, abc, opts = {}) {
   }
 
   const tunes = lib.renderAbc(el, abc, params);
-  return tunes && tunes[0];
+  const tune = tunes && tunes[0];
+  // abcjs populates midiPitches during audio setup, not during engraving.
+  if (tune && params.clickListener) tune.setUpAudio();
+  return tune;
 }
 
 // Briefly highlight the clicked note's SVG element.
